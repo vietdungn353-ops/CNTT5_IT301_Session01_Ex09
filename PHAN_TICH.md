@@ -1,6 +1,12 @@
 # Phân tích và thiết kế: khung giờ cao điểm
 
+## 1. Input / Output
 
+| Hàm | Đầu vào (kiểu dữ liệu) | Trả về khi hợp lệ | Trả về trong các bẫy |
+|---|---|---|---|
+| `parse_hour(text)` | `text` (`str`: chuỗi `"HH:MM"`) | `int` (giờ từ `0` đến `23`) | Bẫy 1 (thừa khoảng trắng, vd `" 09:05 "`): xóa khoảng trắng rồi trả về `9`; Bẫy 2 (sai định dạng / ngoài khoảng, vd `"24:10"`, `"07:60"`, `"9:05"`, `"ab:cd"`, `""`): trả về `None` |
+| `count_by_hour(times)` | `times` (`list[str]`: danh sách chuỗi thời điểm) | Tuple `(counts, invalid_count)`: `counts` là `list[int]` đúng 24 ô (ô `h` là số đơn giờ `h`), `invalid_count` (`int`) là số dòng lỗi | Bẫy 1: cộng vào ô giờ tương ứng; Bẫy 2: bỏ qua khỏi 24 ô và cộng `1` vào `invalid_count`; Bẫy 5 (rỗng hoặc toàn lỗi): `counts` gồm 24 số `0`, `invalid_count` là `0` hoặc tổng số dòng lỗi |
+| `peak_hour_message(times)` | `times` (`list[str]`: danh sách chuỗi thời điểm) | `str`: `"Giờ cao điểm: HH:00 - HH:59 (X đơn). Bỏ qua Y dòng lỗi."` | Bẫy 1 & 2: đếm đúng giờ hợp lệ và ghi `Y` dòng lỗi; Bẫy 3 (bằng nhau): chọn khung giờ sớm hơn; Bẫy 4 (giờ 1 chữ số): đệm `0` ở đầu (`00:00 - 00:59`, `08:00 - 08:59`); Bẫy 5 (không có đơn hợp lệ): `"Chưa có đơn hàng hợp lệ. Bỏ qua Y dòng lỗi."` |
 
 ## 2. Vì sao 24 ô đếm là đủ; các ô khác 0 sau kịch bản chạy thử
 - Một ngày chỉ có đúng 24 khung giờ tròn cố định (từ `0` đến `23`), và bài toán chỉ cần biết **số lượng đơn** theo từng giờ tròn chứ không cần lưu phút hay thông tin từng đơn riêng lẻ. Vì vậy chỉ cần một mảng `counts` gồm 24 ô đếm: gặp đơn hợp lệ ở giờ `h` thì tăng `counts[h]` lên `1`. Sau khi duyệt hết danh sách, chỉ cần quét 24 ô này là tìm được giờ cao điểm.
